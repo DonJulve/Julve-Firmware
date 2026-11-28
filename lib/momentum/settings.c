@@ -1,10 +1,11 @@
 #include "settings_i.h"
 
 #include <furi_hal.h>
+#include <storage/storage.h>
 #include <rgb_backlight.h>
 #include <flipper_format/flipper_format.h>
 
-#define TAG "MomentumSettings"
+#define TAG "JulveSettings"
 
 MomentumSettings momentum_settings = {
     .asset_pack = "", // Default
@@ -47,6 +48,16 @@ MomentumSettings momentum_settings = {
     .spoof_color = FuriHalVersionColorUnknown, // Real
     .rpc_color_fg = {{ScreenColorModeDefault, {.value = 0x000000}}}, // Default Black
     .rpc_color_bg = {{ScreenColorModeDefault, {.value = 0xFF8200}}}, // Default Orange
+    .game_menu_only = false, // OFF
+    // Julve CFW extensions
+    .cfw_arcade_mode = false,
+    .saved_normal_menu_style = MenuStyleDsi,
+    .saved_normal_game_menu_only = false,
+    .boot_chime = true,
+    .arcade_timer_min = 0,
+    .idle_screensaver_sec = 0,
+    .kid_mode = false,
+    .show_mode_badge = true,
 };
 
 typedef enum {
@@ -121,16 +132,29 @@ static const struct {
     {setting_enum(spoof_color, FuriHalVersionColorCount)},
     {setting_uint(rpc_color_fg, 0x000000, 0xFFFFFF)},
     {setting_uint(rpc_color_bg, 0x000000, 0xFFFFFF)},
+    {setting_bool(game_menu_only)},
+    {setting_bool(cfw_arcade_mode)},
+    {setting_enum(saved_normal_menu_style, MenuStyleCount)},
+    {setting_bool(saved_normal_game_menu_only)},
+    {setting_bool(boot_chime)},
+    {setting_uint(arcade_timer_min, 0, 120)},
+    {setting_uint(idle_screensaver_sec, 0, 600)},
+    {setting_bool(kid_mode)},
+    {setting_bool(show_mode_badge)},
 };
 
 void momentum_settings_load(void) {
     Storage* storage = furi_record_open(RECORD_STORAGE);
+    if(!storage_file_exists(storage, MOMENTUM_SETTINGS_PATH) &&
+       storage_file_exists(storage, INT_PATH(".momentum_settings.txt"))) {
+        storage_common_rename(storage, INT_PATH(".momentum_settings.txt"), MOMENTUM_SETTINGS_PATH);
+    }
     FlipperFormat* file = flipper_format_file_alloc(storage);
     if(flipper_format_file_open_existing(file, MOMENTUM_SETTINGS_PATH)) {
         FuriString* val_str = furi_string_alloc();
-        int32_t val_int;
-        uint32_t val_uint;
-        bool val_bool;
+        int32_t val_int = 0;
+        uint32_t val_uint = 0;
+        bool val_bool = false;
 
         bool ok;
         for(size_t entry_i = 0; entry_i < COUNT_OF(momentum_settings_entries); entry_i++) {
@@ -142,13 +166,17 @@ void momentum_settings_load(void) {
                 break;
             case momentum_settings_type_int:
                 ok = flipper_format_read_int32(file, entry.key, &val_int, 1);
-                val_int = CLAMP(val_int, entry.i_max, entry.i_min);
-                if(ok) memcpy(entry.val, &val_int, entry.i_sz);
+                if(ok) {
+                    val_int = CLAMP(val_int, entry.i_max, entry.i_min);
+                    memcpy(entry.val, &val_int, entry.i_sz);
+                }
                 break;
             case momentum_settings_type_uint:
                 ok = flipper_format_read_uint32(file, entry.key, &val_uint, 1);
-                val_uint = CLAMP(val_uint, entry.u_max, entry.u_min);
-                if(ok) memcpy(entry.val, &val_uint, entry.u_sz);
+                if(ok) {
+                    val_uint = CLAMP(val_uint, entry.u_max, entry.u_min);
+                    memcpy(entry.val, &val_uint, entry.u_sz);
+                }
                 break;
             case momentum_settings_type_bool:
                 ok = flipper_format_read_bool(file, entry.key, &val_bool, 1);

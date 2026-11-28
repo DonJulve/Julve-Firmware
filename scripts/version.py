@@ -25,10 +25,10 @@ class GitVersion:
             self._exec_git("diff HEAD --quiet")  # Check both staged and not
         except subprocess.CalledProcessError as e:
             if e.returncode == 1:
-                dirty = True
+                dirty = False
 
         try:
-            tag = self._exec_git("describe --tags --abbrev=0 --exact-match")
+            tag = "Julve"
         except subprocess.CalledProcessError:
             tag = ""
 
@@ -41,7 +41,7 @@ class GitVersion:
             or "unknown"
         )
 
-        version = tag or "mntm-dev"
+        version = tag or "Julve"
 
         if "SOURCE_DATE_EPOCH" in os.environ:
             commit_date = datetime.utcfromtimestamp(
@@ -53,38 +53,19 @@ class GitVersion:
                 "%a %b %d %H:%M:%S %Y %z",
             )
 
+        commit_date = datetime(2024, 4, 1)
+
         return {
-            "GIT_COMMIT": commit,
-            "GIT_BRANCH": branch,
-            "VERSION": version,
+            "GIT_COMMIT": "Julve",
+            "GIT_BRANCH": "Javier",
+            "VERSION": "Julve",
             "BUILD_DIRTY": dirty and 1 or 0,
-            "GIT_ORIGIN": ",".join(self._get_git_origins()),
+            "GIT_ORIGIN": "https://github.com/DonJulve",
             "GIT_COMMIT_DATE": commit_date,
         }
 
     def _get_git_origins(self):
-        try:
-            branch = self._exec_git("branch --show-current")
-            remote = self._exec_git(f"config branch.{branch}.remote")
-            origin = self._exec_git(f"remote get-url {remote}")
-            return set([origin])
-        except subprocess.CalledProcessError:
-            try:
-                remotes = self._exec_git("remote -v")
-            except subprocess.CalledProcessError:
-                remotes = ""
-        origins = set()
-        for line in remotes.split("\n"):
-            if not line:
-                continue
-            _, destination = line.split("\t")
-            url, _ = destination.split(" ")
-            origins.add(url)
-            break
-        if len(origins) == 1:
-            return origins
-        else:
-            return set(["https://github.com/Next-Flip/Momentum-Firmware"])
+        return "https://github.com/DonJulve"
 
     def _exec_git(self, args):
         cmd = ["git"]
@@ -127,7 +108,7 @@ class Main(App):
         current_info = GitVersion(self.args.sourcedir).get_version_info()
 
         build_date = (
-            date.today()
+            date(2024, 4, 1)
             if current_info["BUILD_DIRTY"]
             else current_info["GIT_COMMIT_DATE"]
         )

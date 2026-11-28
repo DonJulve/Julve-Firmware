@@ -36,6 +36,9 @@ struct Loader {
     Gui* gui;
     ViewHolder* view_holder;
     Loading* loading;
+
+    FuriTimer* arcade_timer;
+    bool arcade_timed_out;
 };
 
 typedef enum {
@@ -55,6 +58,7 @@ typedef enum {
     LoaderMessageTypeClearLaunchQueue,
 
     LoaderMessageTypeShowSettings,
+    LoaderMessageTypeArcadeTimeout,
 } LoaderMessageType;
 
 typedef struct {

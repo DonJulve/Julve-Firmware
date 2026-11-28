@@ -134,6 +134,18 @@ static void power_draw_battery_callback(Canvas* canvas, void* context) {
                     canvas, 11, 4, AlignCenter, AlignCenter, batteryPercentile);
             }
 
+        } else if(
+            (battery_icon == BatteryIconJulve) &&
+            (power->state != PowerStateCharging)) {
+            uint8_t h = (power->info.charge + 19) / 20;
+            if(h > 5) h = 5;
+            if(h > 0) {
+                canvas_draw_box(canvas, 2, 6 - h, 3, h);
+            }
+            canvas_draw_line(canvas, 6, 1, 6, 6);
+            canvas_set_font(canvas, FontBatteryPercent);
+            canvas_draw_str_aligned(canvas, 15, 4, AlignCenter, AlignCenter, batteryPercentile);
+
         } else { //default bar display, added here to serve as fallback/default behaviour.
             canvas_draw_box(canvas, 2, 2, (power->info.charge + 4) / 5, 4);
         }
@@ -232,6 +244,15 @@ static void power_draw_battery_callback(Canvas* canvas, void* context) {
                     canvas_draw_str_aligned(
                         canvas, 16, 4, AlignCenter, AlignCenter, batteryPercentile);
                 }
+            } else if(battery_icon == BatteryIconJulve) {
+                canvas_set_color(canvas, ColorWhite);
+                canvas_draw_box(canvas, 1, 1, 22, 6);
+                canvas_draw_icon(canvas, 2, -1, &I_Charging_lightning_9x10);
+                canvas_set_color(canvas, ColorBlack);
+                canvas_draw_icon(canvas, 2, -1, &I_Charging_lightning_mask_9x10);
+                canvas_set_font(canvas, FontBatteryPercent);
+                canvas_draw_str_aligned(
+                    canvas, 16, 4, AlignCenter, AlignCenter, batteryPercentile);
             } else {
                 canvas_set_color(canvas, ColorWhite);
                 canvas_draw_icon(canvas, 8, -1, &I_Charging_lightning_mask_9x10);

@@ -1,210 +1,96 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo_dark.png">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/logo_light.png">
-    <img
-        alt="Momentum Firmware"
-        src=".github/assets/logo_dark.png">
-  </picture>
-</p>
+<div align="center">
 
-<h2 align="center">
-  <a href="#Install">Install</a> · <a href="#list-of-changes">Features</a> · <a href="https://discord.gg/momentum">Discord</a> · <a href="#%EF%B8%8F-support">Donate</a>
-</h2>
+# Julve CFW
 
-This custom firmware is based on the [Official Firmware](https://github.com/flipperdevices/flipperzero-firmware) for [Flipper Zero](https://flipperzero.one/), and includes most of the awesome features from [Unleashed](https://github.com/DarkFlippers/unleashed-firmware). It is a direct continuation of the Xtreme firmware, built by the same (and only) developers who made that project special.
+**Custom Firmware for Flipper Zero based on [Momentum Firmware](https://github.com/Next-Flip/Momentum-Firmware)**
 
-<br>
-<h2 align="center">Modus Operandi</h2>
+[![Build Status](https://img.shields.io/github/actions/workflow/status/DonJulve/Julve-Firmware/build.yml?branch=dev&label=Build)](https://github.com/DonJulve/Julve-Firmware/actions)
+[![Latest Release](https://img.shields.io/github/v/release/DonJulve/Julve-Firmware?label=Release)](https://github.com/DonJulve/Julve-Firmware/releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 
-The goal of this firmware is to constantly push the bounds of what is possible with Flipper Zero, driving the innovation of many new groundbreaking features, while maintaining the easiest and most customizable user experience of any firmware. Fixing bugs promptly and ensuring a stable and compatible system is also of our utmost importance.
+**Language:** **English** | [Español](ReadMe.es.md) | [Download](https://github.com/DonJulve/Julve-Firmware/releases/latest)
 
-- <h4>Feature-rich: We include all third-party features and apps as long as they fulfill a useful purpose and they work correctly, aswell as implement ourselves many new exciting functionalities.</h4>
+</div>
 
-- <h4>Stable: We ensure the most stable experience possible by having an actual understanding of what's going on, and proactively making all tweaks and additions backwards-, and inter-, compatible.</h4>
+---
 
-- <h4>Customizable: You can tweak just about everything you see: add/remove apps from the menu, change the animations, replace icon graphics, change your Flipper's name, change how the main menu looks, setup different keybinds like never before, and so much more. All on-device, with no complicated configuration.</h4>
+**Julve CFW** is a custom firmware for **Flipper Zero** built on top of **[Momentum Firmware](https://github.com/Next-Flip/Momentum-Firmware)** (and based on Official Flipper Zero Firmware & Unleashed). It adds console/arcade-oriented features, custom NES-inspired visuals, full independent profiles, and on-device system utilities.
 
-<br>
+---
 
-Note that mentioned below are only a few of our staple additions to the firmware. For a full list check [down here](https://github.com/Next-Flip/Momentum-Firmware#List-of-Changes).
+### Features & Improvements
 
-<br>
-<h2 align="center">Momentum Settings</h2>
+#### Custom UI, Animations & Statusbar
+- **`Julve` Menu Style (NES Cartridges):** inverted HUD top bar (active mode, clock, battery `%`), NES-styled center cartridge frame with left grip ridges, recessed label, insertion arrow and pin connector, plus side mini-cartridges `<` `>`.
+- **`Julve Classic` Menu Style:** classic layout adapted for Julve CFW.
+- **`Julve` Battery Icon:** 5-level vertical bar battery meter with percentage and inverted charging indicator.
+- **Statusbar Mode Badge:** compact indicator (`A` = Arcade, `G` = Games Only, `K` = Kid Mode).
+- **Boot Chime & LED:** short retro chiptune jingle and LED flash on normal boot (automatically respects *Stealth Mode*).
+- **Idle Screensaver:** minimalist dark clock with date, battery `%`, and subtle pixel shift (`OFF`, `30s`, `60s`, `2m`, `5m`); wakes immediately on any button press.
 
-We offer a powerful and easy-to-use application tailor-made for our firmware, that lets you configure everything you could dream of, and more:
+#### Full Independent Profiles (`Normal` / `Arcade`)
+- **Designed to blend in:** **Arcade Mode** is specifically designed so your Flipper Zero **passes off as a retro mini handheld console** in public or around others — hiding RF/pentesting tools behind a games-only NES cartridge interface while keeping all your regular configurations untouched in your **Normal** profile.
+- Switch in 1 click from **Julve CFW Settings -> CFW Profile**.
+- Each profile saves and restores its own independent configuration under `/ext/julve_profiles/` (UI settings, menu style, speaker volume, brightness, vibration, LEDs, Desktop settings, keybinds, power settings, RGB backlight, and Mainmenu items).
 
-<img src=".github/assets/settings.png" align="left" height="160vh"/>
-<img align="left" height="180vh" width="10" src="https://upload.wikimedia.org/wikipedia/commons/3/3d/1_120_transparent.png">
+#### Console / Games Menu Enhancements
+- **True `A -> Z` alphabetical order** (`ARRAY_DEF`) with recursive subfolder scanning up to 3 levels deep inside `/ext/apps/Games/`.
+- **On-device Games Manager (`Interface -> Mainmenu`):**
+  - **Add Game** storing relative paths and preventing duplicates.
+  - **Rename Game** (`path|Name` syntax in `games_menu.txt`; leave empty to revert to default).
+  - **Toggle Favorite `[*]`** to highlight favorite titles.
+  - **Confirmation dialogs (`DialogEx`)** before running **Add All Games (A-Z)** or **Delete All Games**.
+  - Automatic recursive `A -> Z` generation if `games_menu.txt` does not exist.
+- **Quick D-Pad Shortcuts:** opens on the first game by default (without auto-loading the last game):
+  - **Up Arrow:** selects a random game without launching it.
+  - **Down Arrow:** jumps to the last played game (`.last_game.txt`) without launching it.
+- **Arcade Play Timer:** configurable play-time limit (`OFF`, `5m`, `10m`, `15m`, `30m`, `60m`) for external apps/games; alerts with vibration/LED, closes the app cleanly, and displays `Play Time Over!`.
 
-- <ins><b>Interface:</b></ins> Tweak every part of your Flipper, from the desktop animations, to the main menu, lockscreen behavior, file browser, etc.
+#### Security, Telemetry & Backup
+- **Kid / Guest Mode with mandatory PIN:** forces the games-only menu, locks Archive, Settings, and non-game apps outside `/ext/apps/Games/`, and protects `Julve CFW Settings` with the device PIN. If no PIN is set yet when enabling Kid Mode, it prompts you to create a 4-10 D-Pad PIN on the spot.
+- **System Pulse (`Misc -> System Pulse`):** live telemetry refreshed every second (battery `%`, voltage, current `mA`, temperature `°C`, free/total RAM heap, free SD MB, uptime, and active mode).
+- **CFW Backup / Restore (`Misc -> CFW Backup / Restore`):** full backup and restore to `/ext/julve_backup/`, covering active configuration files, `games_menu.txt`, `favorites.txt`, Sub-GHz user files, and both `normal` and `arcade` profile snapshots.
 
-- <ins><b>Protocols:</b></ins> Configure SubGhz settings, add/remove custom frequencies, extend SubGhz frequencies to 281-361, 378-481, 749-962 MHz and setup which GPIO pins are used by different external modules.
+---
 
-- <ins><b>Misc:</b></ins> Everything else that doesn't fit the previous categories. Change your Flipper's name, XP level, screen options, and configure the <a href="https://github.com/Z3BRO/Flipper-Zero-RGB-Backlight">RGB backlight</a>.
+### Installation
 
-<br>
+1. **With qFlipper (recommended):**
+   - Download the latest `.tgz` package (`flipper-z-f7-update-*.tgz`) from [Releases](https://github.com/DonJulve/Julve-Firmware/releases/latest) (or GitHub Actions artifacts).
+   - Open **qFlipper** and connect your Flipper Zero over USB.
+   - Click **Install from file**, select the `.tgz` file, and wait for the update to complete.
 
-<br>
+2. **From SD Card (`.zip`):**
+   - Extract `flipper-z-f7-update-*.zip` into `SD/update/`.
+   - On Flipper, open the file browser (`Down`), navigate to `update/<folder>`, and run **`Update`**.
 
-<h2 align="center">Animations / Asset Packs</h2>
+---
 
-We created our own improved Animation / Asset system that lets you create and cycle through your own `Asset Packs` with only a few button presses, allowing you to easily load custom Animations, Icons and Fonts like never before. Think of it as a Theme system that's never been easier.
+### Build from Source
 
-<img src=".github/assets/packs-folder.png" align="left" width="200px"/>
-You can easily create your own pack, or find some community-made ones on <b><a href="https://momentum-fw.dev/asset-packs">our website</a> or on Discord</b>. Check <a href="https://github.com/Next-Flip/Momentum-Firmware/blob/dev/documentation/file_formats/AssetPacks.md">here</a> for a tutorial on creating your own. Essentially, each <code>Asset Pack</code> can configure its own <code>Anims</code>, <code>Icons</code> & <code>Fonts</code>.
-
-<br clear="left"/>
-
-<br>
-
-<img src=".github/assets/packs-select.png" align="left" width="200px"/>
-Once you have some asset packs, upload them to your Flipper in <code>SD/asset_packs</code> (if you did this right you should see <code>SD/asset_packs/PackName/Anims</code> and/or <code>SD/asset_packs/PackName/Icons</code>). Alternatively, install directly using the website.
-
-
-<br clear="left"/>
-
-<br>
-
-<img src=".github/assets/packs-done.png" align="left" width="200px"/>
-After installing the packs to Flipper, hit the <code>Arrow Up</code> button on the main menu and go to <code>Momentum Settings > Interface > Graphics</code>. Here choose which asset pack you want and tweak the other settings how you prefer, then exit the app to reboot and enjoy your fully customized Flipper!
-
-<br clear="left"/>
-
-<br>
-
-<h2 align="center">Bad Keyboard</h2>
-
-<img src=".github/assets/badkb.png" align="left" width="250px"/>
-BadUSB is a great app, but it lacks a lot of options. Bad-KB allows you to customize all USB and Bluetooth parameters for your attacks.
-
-In Bluetooth mode it allows you to spoof the display name and MAC address of the device to whatever you want. Showing up as a portable speaker or a wireless keyboard is easily doable, allowing you to get the attention of your target without needing a cable at hand.
-
-In USB mode it also enables additional functionality to spoof the manufacturer and product names, as well as vendor and product IDs (VID/PID).
-
-<br>
-
-<h2 align="center">List of changes</h2>
-
-There are too many to name them all, this is a **non-comprehensive** list of the **most notable from an end-user perspective**. For a more detailed list, you can read through the [**changelogs**](https://github.com/Next-Flip/Momentum-Firmware/releases) and commits/code. Also, you can find a **feature comparison with other firmwares** on [our website](https://momentum-fw.dev/).
-
-Note that this repo is always updated with the great work from our friends at [Unleashed](https://github.com/DarkFlippers/unleashed-firmware) and the latest changes from [OFW](https://github.com/flipperdevices/flipperzero-firmware). Below are mentioned only **our** changes that we can actually be credited for, so make sure to check their fantastic additions aswell. And a huge thank you to both teams!
-
-```txt
-[Added]
-
-- Momentum App (Easy configuration of features and behavior of the firmware)
-- Asset Packs (Unparalleled theming and customization)
-- More UI customization, redesigns and optimizations
-- Bad-Keyboard App
-- BLE Spam App
-- FindMy Flipper App
-- NFC Maker App
-- Wardriver App
-- File Search across SD Card
-- Additional NFC parsers and protocols
-- NFC Type 4 protocol and NTAG4xx support
-- Subdriving (saving GPS coordinates for Sub-GHz)
-- Easy spoofing (Name, MAC address, Serial number)
-- Video Game Module color configuration right from Flipper
-- Enhanced RGB Backlight modes (Full customization & Rainbow mode)
-- File management on device (Cut, Copy, Paste, Show, New Dir, etc.)
-- Remember Infrared GPIO settings and add IR Blaster support in apps
-- Advanced Security measures (Lock on Boot, reset on false pins, etc.)
-- Disk Image management (Mount and view image contents, open in Mass Storage)
-- Extended JavaScript API (Support for UsbDisk/Mass Storage, File operations)
-```
-```txt
-[Updated]
-
-- Enhanced WiFi support for easiest setup ever
-- Extended keyboard with cursor movement and symbols
-- File Browser with Sorting, More supported File Types
-- Advanced and optimized Level System (Up to 30 levels)
-- Desktop Keybind system for full key and press/hold remapping
-- Storage backend with instant rename and virtual mounting for disk images
-- Expanded Sub-GHz App (Duplicate detection & Ignore, Autosave, History improvements)
-- Improved Error Messages (Showing source file paths)
-```
-```txt
-[Removed]
-
-- Unused Dummy Mode
-- Broken or Superfluous apps
-```
-
-<br>
-
-<h2 align="center">Install</h2>
-
-There are 4 methods to install Momentum, we recommend you use the **Web Updater**, but choose whichever one you prefer:
-
-> <details><summary><code>Web Updater (Chrome)</code></summary><ul>
->   <li>Make sure qFlipper is closed</li>
->   <li>Open the <a href="https://momentum-fw.dev/update">Web Updater</a></li>
->   <li>Click <code>Connect</code> and select your Flipper from the list</li>
->   <li>Select which update <code>Channel</code> you prefer from the dropdown</li>
->   <li>Click <code>Install</code> and wait for the update to complete</li>
-> </ul></details>
-
-> <details><summary><code>Flipper Lab/App (chrome/mobile)</code></summary><ul>
->   <li>(Desktop) Make sure qFlipper is closed</li>
->   <li>(Mobile) Make sure you have the <a href="https://docs.flipper.net/mobile-app">Flipper Mobile App</a> installed and paired</li>
->   <li>Open the <a href="https://github.com/Next-Flip/Momentum-Firmware/releases/latest">latest release page</a></li>
->   <li>Click the <code>☁️ Flipper Lab/App (chrome/mobile)</code> link</li>
->   <li>(Desktop) Click <code>Connect</code> and select your Flipper from the list</li>
->   <li>(Desktop) Click <code>Install</code> and wait for the update to complete</li>
->   <li>(Mobile) Accept the prompt to open the link in the Flipper Mobile App</li>
->   <li>(Mobile) Confirm to proceed with the install and wait for the update to complete</li>
-> </ul></details>
-
-> <details><summary><code>qFlipper Package (.tgz)</code></summary><ul>
->   <li>Download the qFlipper package (.tgz) from the <a href="https://github.com/Next-Flip/Momentum-Firmware/releases/latest">latest release page</a></li>
->   <li>Make sure the <code>WebUpdater</code> and <code>lab.flipper.net</code> are closed</li>
->   <li>Open <a href="https://flipperzero.one/update">qFlipper</a> and connect your Flipper</li>
->   <li>Click <code>Install from file</code></li>
->   <li>Select the .tgz you downloaded and wait for the update to complete</li>
-> </ul></details>
-
-> <details><summary><code>Zipped Archive (.zip)</code></summary><ul>
->   <li>Download the zipped archive (.zip) from the <a href="https://github.com/Next-Flip/Momentum-Firmware/releases/latest">latest release page</a></li>
->   <li>Extract the archive. This is now your new Firmware folder</li>
->   <li>Open <a href="https://flipperzero.one/update">qFlipper</a>, head to <code>SD/update</code> and simply move the firmware folder there</li>
->   <li>On the Flipper, hit the <code>Arrow Down</code> button, this will get you to the file menu. In there simply search for your updates folder</li>
->   <li>Inside that folder, select the Firmware you just moved onto it, and run the file thats simply called <code>Update</code></li>
-> </ul></details>
-
-<br>
-
-<h2 align="center">Build it yourself</h2>
+Requirements: `git`, `python3`, and standard build dependencies (`fbt` automatically downloads its own toolchain).
 
 ```bash
-To download the repository:
-$ git clone --recursive --jobs 8 https://github.com/Next-Flip/Momentum-Firmware.git
-$ cd Momentum-Firmware/
+# 1. Clone the repository INCLUDING submodules
+git clone --recursive --jobs 8 https://github.com/DonJulve/Julve-Firmware.git
+cd Julve-Firmware
 
-To flash directly to the Flipper (Needs to be connected via USB, qFlipper closed)
-$ ./fbt flash_usb_full
+# 2. Build the update package (.tgz in dist/)
+./fbt updater_package
 
-To compile a TGZ package
-$ ./fbt updater_package
+# Or flash directly via USB (with qFlipper closed)
+./fbt flash_usb_full
 
-To build and launch a single app:
-$ ./fbt launch APPSRC=your_appid
+# Or build and launch a single app (e.g. Julve CFW Settings)
+./fbt launch APPSRC=julve_app
 ```
 
-<h2 align="center">Stargazers over time</h2>
+*(If you cloned without `--recursive`, run `git submodule update --init --recursive` first).*
 
-[![Stargazers over time](https://starchart.cc/Next-Flip/Momentum-Firmware.svg?variant=adaptive)](https://starchart.cc/Next-Flip/Momentum-Firmware)
+---
 
-<h2 align="center">❤️ Support</h2>
+### Credits & License
 
-If you enjoy the firmware please __**spread the word!**__ And if you really love it, maybe consider donating to the team? :D
-
-> **[Ko-fi](https://ko-fi.com/willyjl)**: One-off or Recurring, No signup required
-
-> **[PayPal](https://paypal.me/willyjl1)**: One-off, Signup required
-
-> **BTC**: `1EnCi1HF8Jw6m2dWSUwHLbCRbVBCQSyDKm`
-
-**Thank you <3**
+- Built on **[Momentum Firmware](https://github.com/Next-Flip/Momentum-Firmware)** by Next-Flip.
+- Based on **[Flipper Zero Official Firmware](https://github.com/flipperdevices/flipperzero-firmware)** and **[Unleashed Firmware](https://github.com/DarkFlippers/unleashed-firmware)**.
+- Licensed under **GNU General Public License v3.0 (GPLv3)** — see [LICENSE](LICENSE).

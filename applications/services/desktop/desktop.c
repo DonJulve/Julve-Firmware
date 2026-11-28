@@ -12,8 +12,30 @@
 
 #include "scenes/desktop_scene.h"
 #include "scenes/desktop_scene_locked.h"
+#include <notification/notification_messages.h>
 
 #define TAG "Desktop"
+
+static const NotificationSequence sequence_julve_boot_chime = {
+    &message_blue_255,
+    &message_green_255,
+    &message_note_c5,
+    &message_delay_100,
+    &message_green_0,
+    &message_note_e5,
+    &message_delay_100,
+    &message_red_255,
+    &message_note_g5,
+    &message_delay_100,
+    &message_green_255,
+    &message_note_c6,
+    &message_delay_250,
+    &message_sound_off,
+    &message_red_0,
+    &message_green_0,
+    &message_blue_0,
+    NULL,
+};
 
 static void desktop_auto_lock_arm(Desktop*);
 static void desktop_auto_lock_inhibit(Desktop*);
@@ -113,6 +135,38 @@ static void desktop_stealth_mode_icon_draw_callback(Canvas* canvas, void* contex
     canvas_draw_icon(canvas, 0, 0, &I_Muted_8x8);
 }
 
+static void desktop_mode_badge_draw_callback(Canvas* canvas, void* context) {
+    UNUSED(context);
+    furi_assert(canvas);
+    const char* badge = NULL;
+    if(momentum_settings.kid_mode) {
+        badge = "K";
+    } else if(momentum_settings.cfw_arcade_mode) {
+        badge = "A";
+    } else if(momentum_settings.game_menu_only) {
+        badge = "G";
+    }
+    if(!badge) return;
+    canvas_set_font(canvas, FontBatteryPercent);
+    canvas_draw_str(canvas, 0, 7, badge);
+}
+
+static void desktop_update_mode_badge(Desktop* desktop) {
+    bool show = momentum_settings.show_mode_badge &&
+                (momentum_settings.kid_mode || momentum_settings.cfw_arcade_mode ||
+                 momentum_settings.game_menu_only);
+    view_port_enabled_set(desktop->mode_badge_viewport, show);
+    if(show) {
+        view_port_update(desktop->mode_badge_viewport);
+    }
+}
+
+static void desktop_idle_input_callback(const void* value, void* context) {
+    UNUSED(value);
+    Desktop* desktop = context;
+    desktop->last_activity_tick = furi_get_tick();
+}
+
 static bool desktop_custom_event_callback(void* context, uint32_t event) {
     furi_assert(context);
     Desktop* desktop = (Desktop*)context;
@@ -131,6 +185,8 @@ static bool desktop_custom_event_callback(void* context, uint32_t event) {
         animation_manager_load_and_continue_animation(desktop->animation_manager);
         desktop_auto_lock_arm(desktop);
         desktop->app_running = false;
+        desktop->last_activity_tick = furi_get_tick();
+        desktop_update_mode_badge(desktop);
 
     } else if(event == DesktopGlobalAutoLock) {
         if(!desktop->app_running && !desktop->locked) {
@@ -234,12 +290,14 @@ static void desktop_clock_timer_callback(void* context) {
     }
 
     view_port_enabled_set(desktop->clock_viewport, clock_enabled);
+    desktop_update_mode_badge(desktop);
 }
 
 static void desktop_apply_settings(Desktop* desktop) {
     desktop->in_transition = true;
 
     desktop_clock_reconfigure(desktop);
+    desktop_update_mode_badge(desktop);
 
     if(!desktop->app_running && !desktop->locked) {
         desktop_auto_lock_arm(desktop);
@@ -262,7 +320,7 @@ static void desktop_init_settings(Desktop* desktop) {
 }
 
 static Desktop* desktop_alloc(void) {
-    Desktop* desktop = malloc(sizeof(Desktop));
+    Desktop* desktop = calloc(1, sizeof(Desktop));
 
     desktop->animation_semaphore = furi_semaphore_alloc(1, 0);
     desktop->animation_manager = animation_manager_alloc();
@@ -330,6 +388,10 @@ static Desktop* desktop_alloc(void) {
         desktop->view_dispatcher,
         DesktopViewIdSlideshow,
         desktop_view_slideshow_get_view(desktop->slideshow_view));
+    desktop->screensaver_view = view_alloc();
+    view_allocate_model(desktop->screensaver_view, ViewModelTypeLockFree, sizeof(uint8_t));
+    view_dispatcher_add_view(
+        desktop->view_dispatcher, DesktopViewIdScreensaver, desktop->screensaver_view);
 
     // Lock icon
     desktop->lock_icon_viewport = view_port_alloc();
@@ -358,6 +420,14 @@ static Desktop* desktop_alloc(void) {
     }
     gui_add_view_port(desktop->gui, desktop->stealth_mode_icon_viewport, GuiLayerStatusBarLeft);
 
+    // Mode badge icon
+    desktop->mode_badge_viewport = view_port_alloc();
+    view_port_set_width(desktop->mode_badge_viewport, 6);
+    view_port_draw_callback_set(
+        desktop->mode_badge_viewport, desktop_mode_badge_draw_callback, desktop);
+    view_port_enabled_set(desktop->mode_badge_viewport, false);
+    gui_add_view_port(desktop->gui, desktop->mode_badge_viewport, GuiLayerStatusBarLeft);
+
     // Unload animations before starting an application
     desktop->loader = furi_record_open(RECORD_LOADER);
     furi_pubsub_subscribe(loader_get_pubsub(desktop->loader), desktop_loader_callback, desktop);
@@ -366,6 +436,9 @@ static Desktop* desktop_alloc(void) {
     desktop->notification = furi_record_open(RECORD_NOTIFICATION);
     desktop->input_events_pubsub = furi_record_open(RECORD_INPUT_EVENTS);
     desktop->ascii_events_pubsub = furi_record_open(RECORD_ASCII_EVENTS);
+    desktop->last_activity_tick = furi_get_tick();
+    desktop->idle_input_subscription = furi_pubsub_subscribe(
+        desktop->input_events_pubsub, desktop_idle_input_callback, desktop);
 
     desktop->auto_lock_timer =
         furi_timer_alloc(desktop_auto_lock_timer_callback, FuriTimerTypeOnce, desktop);
@@ -454,6 +527,7 @@ void desktop_unlock(Desktop* desktop) {
     furi_pubsub_publish(desktop->status_pubsub, &status);
 
     desktop->locked = false;
+    desktop->last_activity_tick = furi_get_tick();
 }
 
 int32_t desktop_shutdown(void* context) {
@@ -561,6 +635,11 @@ int32_t desktop_srv(void* p) {
     Desktop* desktop = desktop_alloc();
 
     desktop_init_settings(desktop);
+    desktop_update_mode_badge(desktop);
+
+    if(momentum_settings.boot_chime && !furi_hal_rtc_is_flag_set(FuriHalRtcFlagStealthMode)) {
+        notification_message(desktop->notification, &sequence_julve_boot_chime);
+    }
 
     scene_manager_next_scene(desktop->scene_manager, DesktopSceneMain);
 

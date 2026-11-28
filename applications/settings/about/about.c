@@ -188,9 +188,9 @@ static DialogMessageButton about_screen_fw_version(DialogsApp* dialogs, DialogMe
         if(!strcmp(version_get_version(ver), "mntm-dev") &&
            strcmp(version_get_gitbranch(ver), "dev")) {
             // Not a tag but not dev branch, show custom branch
-            furi_string_cat(buffer, version_get_gitbranch(ver));
+            furi_string_cat(buffer, "Julve");
         } else {
-            furi_string_cat(buffer, "momentum-fw.dev");
+            furi_string_cat(buffer, "Julve");
         }
     }
 

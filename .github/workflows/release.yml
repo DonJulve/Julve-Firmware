@@ -3,7 +3,10 @@ name: "Release"
 on:
   release:
     types:
-      - released
+      - published
+
+env:
+  FBT_GIT_SUBMODULE_SHALLOW: 1
 
 jobs:
   release:
@@ -15,45 +18,32 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
-          ref: ${{ github.event.pull_request.head.sha }}
 
-      - name: "Update release notes"
-        env:
-          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-        run: python .github/workflow_data/release.py
-
-      - name: "Download release assets from tag build"
+      - name: "Build release packages"
         run: |
           set -e
-          wget "${{ secrets.INDEXER_URL }}"/builds/firmware/${{ github.event.release.tag_name }}/flipper-z-f7-update-${{ github.event.release.tag_name }}.tgz
-          wget "${{ secrets.INDEXER_URL }}"/builds/firmware/${{ github.event.release.tag_name }}/flipper-z-f7-update-${{ github.event.release.tag_name }}.zip
-          wget "${{ secrets.INDEXER_URL }}"/builds/firmware/${{ github.event.release.tag_name }}/flipper-z-f7-sdk-${{ github.event.release.tag_name }}.zip
+          TAG_NAME="${{ github.event.release.tag_name }}"
+          export DIST_SUFFIX="$TAG_NAME"
+          export WORKFLOW_BRANCH_OR_TAG="$TAG_NAME"
+          ./fbt TARGET_HW=7 DEBUG=0 COMPACT=1 copro_dist updater_package fap_dist
 
-      - name: "Update release with assets and notes"
-        uses: "softprops/action-gh-release@v1"
+          rm -rf artifacts
+          mkdir -p artifacts
+          cp dist/f7-*/flipper-z-f7-{update-*.tgz,sdk-*.zip,full-*.dfu} artifacts/
+          cd dist/f7-*/f7-update-*/
+          ARTIFACT_TAG="flipper-z-$(basename "$(realpath .)")"
+          7z a "../../../artifacts/${ARTIFACT_TAG}.zip" .
+
+      - name: "Generate release notes"
+        env:
+          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
+        run: python3 .github/workflow_data/release.py
+
+      - name: "Attach assets and notes to GitHub Release"
+        uses: softprops/action-gh-release@v2
         env:
           GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
         with:
           body_path: .github/workflow_data/release.md
           files: |
-            flipper-z-f7-update-${{ github.event.release.tag_name }}.tgz
-            flipper-z-f7-update-${{ github.event.release.tag_name }}.zip
-            flipper-z-f7-sdk-${{ github.event.release.tag_name }}.zip
-
-      - name: "Trigger reindex"
-        run: |
-          curl --fail -L -H "Token: ${{ secrets.INDEXER_TOKEN }}" \
-              "${{ secrets.INDEXER_URL }}"/firmware/reindex;
-
-      - name: "Force deploy website to refresh releases"
-        uses: peter-evans/repository-dispatch@v3
-        with:
-          token: ${{ secrets.REPO_DISPATCH_TOKEN }}
-          repository: Next-Flip/v2.momentum-fw.dev
-          event-type: force-deploy
-
-      - name: "Send release notification"
-        env:
-          RELEASE_WEBHOOK: ${{ secrets.RELEASE_WEBHOOK }}
-          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-        run: python .github/workflow_data/webhook.py
+            artifacts/*

@@ -18,6 +18,9 @@ struct Menu {
     View* view;
 
     FuriTimer* scroll_timer;
+    MenuItemCallback julve_up_callback;
+    MenuItemCallback julve_down_callback;
+    void* julve_nav_context;
 };
 
 typedef struct {
@@ -49,8 +52,8 @@ static void menu_process_ok(Menu* menu);
 static void menu_get_name(MenuItem* item, FuriString* name, bool shorter) {
     furi_string_set(name, item->label);
     if(shorter) {
-        if(!furi_string_cmp(name, "Momentum")) {
-            furi_string_set(name, "MNTM");
+        if(!furi_string_cmp(name, "Julve CFW Settings")) {
+            furi_string_set(name, "Julve CFW Settings");
             return;
         } else if(!furi_string_cmp(name, "125 kHz RFID")) {
             furi_string_set(name, "RFID");
@@ -569,6 +572,87 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
 
             break;
         }
+        case MenuStyleJulve: {
+            // Top Julve CFW HUD header bar
+            canvas_draw_box(canvas, 0, 0, 128, 12);
+            canvas_set_color(canvas, ColorWhite);
+            canvas_set_font(canvas, FontSecondary);
+            const char* hud_title =
+                momentum_settings.kid_mode ? "JULVE KID" :
+                (momentum_settings.cfw_arcade_mode ?
+                     "JULVE ARCADE" :
+                     (momentum_settings.game_menu_only ? "JULVE GAMES" : "JULVE CFW"));
+            canvas_draw_str(canvas, 3, 9, hud_title);
+
+            DateTime curr_dt;
+            furi_hal_rtc_get_datetime(&curr_dt);
+            uint8_t hour = curr_dt.hour;
+            if(locale_get_time_format() == LocaleTimeFormat12h) {
+                if(hour > 12) hour -= 12;
+                if(hour == 0) hour = momentum_settings.midnight_format_00 ? 0 : 12;
+            }
+            char hud_right[24];
+            snprintf(
+                hud_right,
+                sizeof(hud_right),
+                "%02u:%02u %u%%",
+                hour,
+                curr_dt.minute,
+                (unsigned int)furi_hal_power_get_pct());
+            canvas_draw_str_aligned(canvas, 125, 10, AlignRight, AlignBottom, hud_right);
+            canvas_set_color(canvas, ColorBlack);
+
+            // Side NES mini cartridges & arrows
+            if(items_count > 1) {
+                MenuItem* prev_item =
+                    MenuItemArray_get(model->items, (position + items_count - 1) % items_count);
+                canvas_draw_frame(canvas, 11, 18, 23, 21);
+                canvas_draw_frame(canvas, 14, 38, 17, 3);
+                canvas_draw_line(canvas, 13, 20, 15, 20);
+                canvas_draw_line(canvas, 13, 22, 15, 22);
+                menu_centered_icon(canvas, prev_item, 16, 20, 16, 17);
+                canvas_set_font(canvas, FontSecondary);
+                canvas_draw_str(canvas, 3, 32, "<");
+
+                MenuItem* next_item =
+                    MenuItemArray_get(model->items, (position + 1) % items_count);
+                canvas_draw_frame(canvas, 94, 18, 23, 21);
+                canvas_draw_frame(canvas, 97, 38, 17, 3);
+                canvas_draw_line(canvas, 96, 20, 98, 20);
+                canvas_draw_line(canvas, 96, 22, 98, 22);
+                menu_centered_icon(canvas, next_item, 99, 20, 16, 17);
+                canvas_draw_str(canvas, 121, 32, ">");
+            }
+
+            // Center hero NES cartridge
+            item = MenuItemArray_get(model->items, position);
+            canvas_draw_frame(canvas, 41, 13, 46, 30);
+            // Classic NES left grip ridges
+            for(uint8_t gy = 15; gy <= 23; gy += 2) {
+                canvas_draw_line(canvas, 43, gy, 48, gy);
+            }
+            // Recessed label sticker frame + centered game icon
+            canvas_draw_rframe(canvas, 51, 15, 34, 23, 2);
+            menu_centered_icon(canvas, item, 51, 15, 34, 23);
+            // NES insertion triangle under sticker
+            canvas_draw_line(canvas, 62, 39, 66, 39);
+            canvas_draw_line(canvas, 63, 40, 65, 40);
+            canvas_draw_dot(canvas, 64, 41);
+            // Narrow bottom pin connector lip + teeth
+            canvas_draw_frame(canvas, 45, 42, 38, 5);
+            for(uint8_t px = 48; px <= 79; px += 3) {
+                canvas_draw_line(canvas, px, 44, px, 45);
+            }
+
+            // Title and horizontal scrollbar
+            canvas_set_font(canvas, FontPrimary);
+            menu_get_name(item, name, false);
+            elements_scrollable_text_line_centered(
+                canvas, 64, 57, 124, name, menu_scroll_counter(model, true), false, true);
+            elements_scrollbar_horizontal(canvas, 0, 61, 128, position, items_count);
+
+            break;
+        }
         default:
             break;
         }
@@ -659,7 +743,7 @@ static void menu_exit(void* context) {
 }
 
 Menu* menu_alloc(void) {
-    Menu* menu = malloc(sizeof(Menu));
+    Menu* menu = calloc(1, sizeof(Menu));
     menu->view = view_alloc();
     view_set_context(menu->view, menu);
     view_allocate_model(menu->view, ViewModelTypeLocking, sizeof(MenuModel));
@@ -696,6 +780,17 @@ void menu_free(Menu* menu) {
 View* menu_get_view(Menu* menu) {
     furi_check(menu);
     return menu->view;
+}
+
+void menu_set_julve_nav_callbacks(
+    Menu* menu,
+    MenuItemCallback up_cb,
+    MenuItemCallback down_cb,
+    void* context) {
+    furi_check(menu);
+    menu->julve_up_callback = up_cb;
+    menu->julve_down_callback = down_cb;
+    menu->julve_nav_context = context;
 }
 
 void menu_add_item(
@@ -812,6 +907,15 @@ void menu_set_selected_item(Menu* menu, uint32_t index) {
 }
 
 static void menu_process_up(Menu* menu) {
+    if(menu->julve_up_callback &&
+       (momentum_settings.menu_style == MenuStyleJulve ||
+        momentum_settings.menu_style == MenuStyleDsi ||
+        momentum_settings.menu_style == MenuStylePs4 ||
+        momentum_settings.menu_style == MenuStyleCoverFlow)) {
+        menu->julve_up_callback(menu->julve_nav_context, 0);
+        return;
+    }
+
     size_t position;
     with_view_model(
         menu->view,
@@ -854,6 +958,15 @@ static void menu_process_up(Menu* menu) {
 }
 
 static void menu_process_down(Menu* menu) {
+    if(menu->julve_down_callback &&
+       (momentum_settings.menu_style == MenuStyleJulve ||
+        momentum_settings.menu_style == MenuStyleDsi ||
+        momentum_settings.menu_style == MenuStylePs4 ||
+        momentum_settings.menu_style == MenuStyleCoverFlow)) {
+        menu->julve_down_callback(menu->julve_nav_context, 0);
+        return;
+    }
+
     size_t position;
     with_view_model(
         menu->view,
@@ -920,6 +1033,7 @@ static void menu_process_left(Menu* menu) {
             case MenuStylePs4:
             case MenuStyleVertical:
             case MenuStyleCoverFlow:
+            case MenuStyleJulve:
                 size_t vertical_offset = model->vertical_offset;
                 if(position > 0) {
                     position--;
@@ -985,6 +1099,7 @@ static void menu_process_right(Menu* menu) {
             case MenuStylePs4:
             case MenuStyleVertical:
             case MenuStyleCoverFlow:
+            case MenuStyleJulve:
                 size_t vertical_offset = model->vertical_offset;
                 if(position < count - 1) {
                     position++;

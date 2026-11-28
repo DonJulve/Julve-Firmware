@@ -23,6 +23,7 @@
 #include <notification/notification_app.h>
 
 #define STATUS_BAR_Y_SHIFT 13
+#define DesktopScreensaverEventExit 0xFF01
 
 typedef enum {
     DesktopViewIdMain,
@@ -33,6 +34,7 @@ typedef enum {
     DesktopViewIdPinInput,
     DesktopViewIdPinTimeout,
     DesktopViewIdSlideshow,
+    DesktopViewIdScreensaver,
     DesktopViewIdTotal,
 } DesktopViewId;
 
@@ -57,6 +59,7 @@ struct Desktop {
     DesktopViewPinTimeout* pin_timeout_view;
     DesktopSlideshowView* slideshow_view;
     DesktopViewPinInput* pin_input_view;
+    View* screensaver_view;
 
     ViewStack* main_view_stack;
     ViewStack* locked_view_stack;
@@ -65,6 +68,7 @@ struct Desktop {
     ViewPort* _dummy_mode_icon_viewport; // Unused, kept for compatibility
     ViewPort* clock_viewport;
     ViewPort* stealth_mode_icon_viewport;
+    ViewPort* mode_badge_viewport;
 
     Loader* loader;
     Storage* storage;
@@ -73,6 +77,7 @@ struct Desktop {
     FuriPubSub* status_pubsub;
     FuriPubSub* input_events_pubsub;
     FuriPubSubSubscription* input_events_subscription;
+    FuriPubSubSubscription* idle_input_subscription;
 
     FuriTimer* auto_lock_timer;
     FuriTimer* update_clock_timer;
@@ -83,6 +88,7 @@ struct Desktop {
     DesktopClock clock;
     DesktopSettings settings;
 
+    uint32_t last_activity_tick;
     bool in_transition;
     bool app_running;
     bool locked;

@@ -7,10 +7,12 @@
 
 #include <dialogs/dialogs.h>
 #include <toolbox/path.h>
+#include <notification/notification.h>
+#include <notification/notification_messages.h>
 #include <flipper_application/flipper_application.h>
 #include <loader/firmware_api/firmware_api.h>
-
 #include <momentum/asset_packs.h>
+#include <momentum/settings.h>
 
 #define TAG "Loader"
 
@@ -362,13 +364,34 @@ static void
 
 // implementation
 
+static void loader_do_applications_show(Loader* loader);
+
+static bool loader_is_allowed_in_kid_mode(const char* name, const char* args) {
+    if(!momentum_settings.kid_mode) return true;
+    if(!name) return false;
+    if(strcmp(name, "Julve CFW Settings") == 0 || strcmp(name, "Momentum") == 0) return true;
+    if(strstr(name, "julve_app.fap") != NULL || strstr(name, "momentum_app.fap") != NULL)
+        return true;
+    if(strcmp(name, "Power") == 0 && args && strcmp(args, "off") == 0) return true;
+    const char* games_dir = EXT_PATH("apps/Games/");
+    if(strncmp(name, games_dir, strlen(games_dir)) == 0) return true;
+    return false;
+}
+
+static void loader_arcade_timer_callback(void* context) {
+    Loader* loader = context;
+    LoaderMessage message = {.type = LoaderMessageTypeArcadeTimeout};
+    furi_message_queue_put(loader->queue, &message, 0);
+}
+
 static Loader* loader_alloc(void) {
-    Loader* loader = malloc(sizeof(Loader));
+    Loader* loader = calloc(1, sizeof(Loader));
     loader->pubsub = furi_pubsub_alloc();
-    loader->queue = furi_message_queue_alloc(1, sizeof(LoaderMessage));
+    loader->queue = furi_message_queue_alloc(4, sizeof(LoaderMessage));
     loader->gui = furi_record_open(RECORD_GUI);
     loader->view_holder = view_holder_alloc();
     loader->loading = loading_alloc();
+    loader->arcade_timer = furi_timer_alloc(loader_arcade_timer_callback, FuriTimerTypeOnce, loader);
     view_holder_attach_to_gui(loader->view_holder, loader->gui);
     return loader;
 }
@@ -635,6 +658,15 @@ static LoaderMessageLoaderStatusResult loader_start_external_app(
         }
 
         loader_start_app_thread(loader, flags);
+
+        loader->arcade_timed_out = false;
+        if(momentum_settings.arcade_timer_min > 0 && strstr(path, "julve_app") == NULL &&
+           strstr(path, "momentum_app") == NULL &&
+           strncmp(path, EXT_PATH("apps/Settings/"), strlen(EXT_PATH("apps/Settings/"))) != 0) {
+            furi_timer_start(
+                loader->arcade_timer,
+                furi_ms_to_ticks((uint32_t)momentum_settings.arcade_timer_min * 60U * 1000U));
+        }
     } while(0);
 
     if(result.value != LoaderStatusOk) {
@@ -654,6 +686,9 @@ static LoaderMessageLoaderStatusResult loader_start_external_app(
 // process messages
 
 static void loader_do_menu_show(Loader* loader, bool settings_only) {
+    if(momentum_settings.kid_mode && settings_only) {
+        settings_only = false;
+    }
     if(!loader->loader_menu) {
         loader->loader_menu =
             loader_menu_alloc(loader_menu_closed_callback, loader, settings_only);
@@ -697,6 +732,12 @@ static LoaderMessageLoaderStatusResult loader_do_start_by_name(
     if(name == NULL) return status;
 
     do {
+        if(!loader_is_allowed_in_kid_mode(name, args)) {
+            status.value = loader_make_status_error(
+                LoaderStatusErrorInternal, error_message, "Blocked by Kid Mode");
+            break;
+        }
+
         // check lock
         if(loader_do_is_locked(loader)) {
             if(loader->app.thread == (FuriThread*)LOADER_MAGIC_THREAD_VALUE) {
@@ -842,6 +883,10 @@ static bool loader_do_deferred_launch(Loader* loader, LoaderDeferredLaunchRecord
 static void loader_do_app_closed(Loader* loader) {
     furi_assert(loader->app.thread);
 
+    furi_timer_stop(loader->arcade_timer);
+    bool timed_out = loader->arcade_timed_out;
+    loader->arcade_timed_out = false;
+
     furi_thread_join(loader->app.thread);
     FURI_LOG_I(TAG, "App returned: %li", furi_thread_get_return_code(loader->app.thread));
 
@@ -875,6 +920,17 @@ static void loader_do_app_closed(Loader* loader) {
     }
 
     loader_do_next_deferred_launch_if_available(loader);
+
+    if(timed_out && !loader_do_is_locked(loader)) {
+        DialogMessage* msg = dialog_message_alloc();
+        dialog_message_set_header(msg, "Arcade Timer", 64, 8, AlignCenter, AlignTop);
+        dialog_message_set_text(msg, "Play Time Over!", 64, 34, AlignCenter, AlignCenter);
+        dialog_message_set_buttons(msg, NULL, "OK", NULL);
+        DialogsApp* dialogs = furi_record_open(RECORD_DIALOGS);
+        dialog_message_show(dialogs, msg);
+        furi_record_close(RECORD_DIALOGS);
+        dialog_message_free(msg);
+    }
 }
 
 static bool loader_is_application_running(Loader* loader) {
@@ -906,6 +962,16 @@ static bool loader_do_get_application_launch_path(Loader* loader, FuriString* pa
     }
 
     return false;
+}
+
+static void loader_do_arcade_timeout(Loader* loader) {
+    if(!loader_is_application_running(loader)) return;
+    loader->arcade_timed_out = true;
+    NotificationApp* notification = furi_record_open(RECORD_NOTIFICATION);
+    notification_message(notification, &sequence_double_vibro);
+    notification_message(notification, &sequence_blink_red_100);
+    furi_record_close(RECORD_NOTIFICATION);
+    loader_do_signal(loader, FuriSignalExit, NULL);
 }
 
 // app
@@ -1000,6 +1066,9 @@ int32_t loader_srv(void* p) {
             case LoaderMessageTypeClearLaunchQueue:
                 loader_queue_clear(&loader->launch_queue);
                 api_lock_unlock(message.api_lock);
+                break;
+            case LoaderMessageTypeArcadeTimeout:
+                loader_do_arcade_timeout(loader);
                 break;
             }
         }

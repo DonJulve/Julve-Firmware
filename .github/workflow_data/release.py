@@ -1,29 +1,24 @@
-#!/usr/bin/env python
-import requests
 import json
 import os
 
 if __name__ == "__main__":
     with open(os.environ["GITHUB_EVENT_PATH"], "r") as f:
         event = json.load(f)
-    release = requests.get(
-        event["release"]["url"],
-        headers={
-            "Accept": "application/vnd.github.v3+json",
-            "Authorization": f"token {os.environ['GITHUB_TOKEN']}"
-        }
-    ).json()
-    version_tag = release["tag_name"]
 
-    with open("CHANGELOG.md", "r") as f:
-        changelog = f.read()
+    version_tag = event["release"]["tag_name"]
+    repo = event["repository"]["full_name"]
+    notes_body = (event["release"].get("body") or "").strip()
+    if not notes_body:
+        notes_body = f"Julve CFW release `{version_tag}`."
 
-    notes_path = '.github/workflow_data/release.md'
+    notes_path = ".github/workflow_data/release.md"
     with open(notes_path, "r") as f:
         template = f.read()
+
     notes = template.format(
         VERSION_TAG=version_tag,
-        CHANGELOG=changelog
+        REPO=repo,
+        NOTES=notes_body,
     )
     with open(notes_path, "w") as f:
         f.write(notes)

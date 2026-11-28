@@ -4,7 +4,7 @@ import os
 
 # For more details on these options, run 'fbt -h'
 
-FIRMWARE_ORIGIN = "Momentum"
+FIRMWARE_ORIGIN = "Julve"
 
 # Default hardware target
 TARGET_HW = 7
@@ -42,6 +42,7 @@ if not os.environ.get("DIST_SUFFIX"):
     # Instead, FW version uses tag name (mntm-xxx), or "mntm-dev" if not a tag (see scripts/version.py)
     # You can get commit and branch info in firmware with appropriate version_get_*() calls
 
+DIST_SUFFIX = os.environ.get("DIST_SUFFIX") or "Julve"
 # Skip external apps by default
 SKIP_EXTERNAL = False
 

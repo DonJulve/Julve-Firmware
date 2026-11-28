@@ -5,7 +5,7 @@
 #include <stdint.h>
 #include <toolbox/colors.h>
 
-#define MOMENTUM_SETTINGS_PATH INT_PATH(".momentum_settings.txt")
+#define MOMENTUM_SETTINGS_PATH INT_PATH(".julve_settings.txt")
 
 #define ASSET_PACKS_NAME_LEN 32
 
@@ -17,6 +17,7 @@ typedef enum {
     BatteryIconRetro3,
     BatteryIconRetro5,
     BatteryIconBarPercent,
+    BatteryIconJulve,
     BatteryIconCount,
 } BatteryIcon;
 
@@ -30,6 +31,7 @@ typedef enum {
     MenuStyleCompact,
     MenuStyleMNTM,
     MenuStyleCoverFlow,
+    MenuStyleJulve,
     MenuStyleCount,
 } MenuStyle;
 
@@ -104,6 +106,16 @@ typedef struct {
     FuriHalVersionColor spoof_color;
     ScreenFrameColor rpc_color_fg;
     ScreenFrameColor rpc_color_bg;
+    bool game_menu_only;
+    // Julve CFW extensions
+    bool cfw_arcade_mode;
+    MenuStyle saved_normal_menu_style;
+    bool saved_normal_game_menu_only;
+    bool boot_chime;
+    uint32_t arcade_timer_min;
+    uint32_t idle_screensaver_sec;
+    bool kid_mode;
+    bool show_mode_badge;
 } MomentumSettings;
 
 void momentum_settings_save(void);

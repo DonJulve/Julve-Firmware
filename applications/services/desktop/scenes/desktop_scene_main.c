@@ -4,6 +4,7 @@
 #include <assets_icons.h>
 #include <loader/loader.h>
 #include <toolbox/run_parallel.h>
+#include <momentum/settings.h>
 
 #include "../desktop_i.h"
 #include "../views/desktop_events.h"
@@ -83,6 +84,7 @@ void desktop_scene_main_on_enter(void* context) {
         desktop->animation_manager, desktop_scene_main_interact_animation_callback);
 
     desktop_main_set_callback(main_view, desktop_scene_main_callback, desktop);
+    desktop->last_activity_tick = furi_get_tick();
 
     view_dispatcher_switch_to_view(desktop->view_dispatcher, DesktopViewIdMain);
 }
@@ -116,6 +118,10 @@ bool desktop_scene_main_on_event(void* context, SceneManagerEvent event) {
             break;
 
         case DesktopMainEventOpenArchive:
+            if(momentum_settings.kid_mode) {
+                consumed = true;
+                break;
+            }
 #ifdef APP_ARCHIVE
             desktop_switch_to_app(desktop, &FLIPPER_ARCHIVE, desktop->archive_dir);
 #endif
@@ -149,6 +155,15 @@ bool desktop_scene_main_on_event(void* context, SceneManagerEvent event) {
 
         default:
             break;
+        }
+    } else if(event.type == SceneManagerEventTypeTick) {
+        if(momentum_settings.idle_screensaver_sec > 0 && !desktop->app_running &&
+           !desktop->locked && !desktop->in_transition) {
+            uint32_t elapsed_ms = furi_get_tick() - desktop->last_activity_tick;
+            if(elapsed_ms >= (uint32_t)momentum_settings.idle_screensaver_sec * 1000U) {
+                scene_manager_next_scene(desktop->scene_manager, DesktopSceneScreensaver);
+                consumed = true;
+            }
         }
     }
 
