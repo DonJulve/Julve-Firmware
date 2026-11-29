@@ -60,12 +60,12 @@ class GitVersion:
             "GIT_BRANCH": "Javier",
             "VERSION": "Julve",
             "BUILD_DIRTY": dirty and 1 or 0,
-            "GIT_ORIGIN": "https://github.com/DonJulve",
+            "GIT_ORIGIN": "https://github.com/DonJulve/Julve-Firmware",
             "GIT_COMMIT_DATE": commit_date,
         }
 
     def _get_git_origins(self):
-        return "https://github.com/DonJulve"
+        return "https://github.com/DonJulve/Julve-Firmware"
 
     def _exec_git(self, args):
         cmd = ["git"]

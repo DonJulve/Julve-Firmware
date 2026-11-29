@@ -43,6 +43,7 @@ if not os.environ.get("DIST_SUFFIX"):
     # You can get commit and branch info in firmware with appropriate version_get_*() calls
 
 DIST_SUFFIX = os.environ.get("DIST_SUFFIX") or "Julve"
+UPDATE_VERSION_STRING = "Julve"
 # Skip external apps by default
 SKIP_EXTERNAL = False
 
