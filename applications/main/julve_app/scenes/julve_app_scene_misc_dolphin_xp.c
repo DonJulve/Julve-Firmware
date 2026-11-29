@@ -4,8 +4,7 @@ enum NumberInputResult {
     NumberInputResultOk,
 };
 
-static void
-    julve_app_scene_misc_dolphin_xp_number_input_callback(void* context, int32_t number) {
+static void julve_app_scene_misc_dolphin_xp_number_input_callback(void* context, int32_t number) {
     JulveApp* app = context;
 
     app->dolphin_xp = number;

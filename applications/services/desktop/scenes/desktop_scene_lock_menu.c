@@ -123,7 +123,8 @@ bool desktop_scene_lock_menu_on_event(void* context, SceneManagerEvent event) {
             break;
         case DesktopLockMenuEventScreenSettings:
             desktop_scene_lock_menu_save_settings(desktop);
-            loader_start_detached_with_gui_error(desktop->loader, "Julve CFW Settings", "MiscScreen");
+            loader_start_detached_with_gui_error(
+                desktop->loader, "Julve CFW Settings", "MiscScreen");
             consumed = true;
             break;
         case DesktopLockMenuEventStealthModeOn:

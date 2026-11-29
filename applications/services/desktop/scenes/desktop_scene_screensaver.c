@@ -81,11 +81,7 @@ bool desktop_scene_screensaver_on_event(void* context, SceneManagerEvent event) 
         scene_manager_previous_scene(desktop->scene_manager);
         consumed = true;
     } else if(event.type == SceneManagerEventTypeTick) {
-        with_view_model(
-            desktop->screensaver_view,
-            uint8_t* m,
-            { (*m)++; },
-            true);
+        with_view_model(desktop->screensaver_view, uint8_t * m, { (*m)++; }, true);
         consumed = true;
     }
 

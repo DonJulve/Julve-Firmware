@@ -46,8 +46,7 @@ void julve_app_scene_misc_spoof_on_enter(void* context) {
         var_item_list, julve_app_scene_misc_spoof_var_item_list_callback, app);
 
     variable_item_list_set_selected_item(
-        var_item_list,
-        scene_manager_get_scene_state(app->scene_manager, JulveAppSceneMiscSpoof));
+        var_item_list, scene_manager_get_scene_state(app->scene_manager, JulveAppSceneMiscSpoof));
 
     view_dispatcher_switch_to_view(app->view_dispatcher, JulveAppViewVarItemList);
 }

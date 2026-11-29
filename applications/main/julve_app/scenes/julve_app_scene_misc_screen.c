@@ -184,11 +184,7 @@ void julve_app_scene_misc_screen_on_enter(void* context) {
     variable_item_set_current_value_text(item, value_index ? "ON" : "OFF");
 
     item = variable_item_list_add(
-        var_item_list,
-        "RGB Backlight",
-        2,
-        julve_app_scene_misc_screen_rgb_backlight_changed,
-        app);
+        var_item_list, "RGB Backlight", 2, julve_app_scene_misc_screen_rgb_backlight_changed, app);
     value_index = momentum_settings.rgb_backlight;
     variable_item_set_current_value_index(item, value_index);
     variable_item_set_current_value_text(item, value_index ? "ON" : "OFF");
@@ -229,11 +225,7 @@ void julve_app_scene_misc_screen_on_enter(void* context) {
     variable_item_set_locked(item, !momentum_settings.rgb_backlight, "Needs RGB\nBacklight!");
 
     item = variable_item_list_add(
-        var_item_list,
-        "Rainbow Speed",
-        25,
-        julve_app_scene_misc_screen_rainbow_speed_changed,
-        app);
+        var_item_list, "Rainbow Speed", 25, julve_app_scene_misc_screen_rainbow_speed_changed, app);
     value_index = rgb_backlight_get_rainbow_speed();
     variable_item_set_current_value_index(item, value_index - 1);
     char speed_str[4];
@@ -272,8 +264,7 @@ void julve_app_scene_misc_screen_on_enter(void* context) {
         var_item_list, julve_app_scene_misc_screen_var_item_list_callback, app);
 
     variable_item_list_set_selected_item(
-        var_item_list,
-        scene_manager_get_scene_state(app->scene_manager, JulveAppSceneMiscScreen));
+        var_item_list, scene_manager_get_scene_state(app->scene_manager, JulveAppSceneMiscScreen));
 
     view_dispatcher_switch_to_view(app->view_dispatcher, JulveAppViewVarItemList);
 }

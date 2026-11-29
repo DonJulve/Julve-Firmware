@@ -193,8 +193,7 @@ bool julve_app_scene_misc_dolphin_on_event(void* context, SceneManagerEvent even
     bool consumed = false;
 
     if(event.type == SceneManagerEventTypeCustom) {
-        scene_manager_set_scene_state(
-            app->scene_manager, JulveAppSceneMiscDolphin, event.event);
+        scene_manager_set_scene_state(app->scene_manager, JulveAppSceneMiscDolphin, event.event);
         consumed = true;
         switch(event.event) {
         case VarItemListIndexDolphinXp:

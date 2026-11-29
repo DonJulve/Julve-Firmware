@@ -578,10 +578,11 @@ static void menu_draw_callback(Canvas* canvas, void* _model) {
             canvas_set_color(canvas, ColorWhite);
             canvas_set_font(canvas, FontSecondary);
             const char* hud_title =
-                momentum_settings.kid_mode ? "JULVE KID" :
-                (momentum_settings.cfw_arcade_mode ?
-                     "JULVE ARCADE" :
-                     (momentum_settings.game_menu_only ? "JULVE GAMES" : "JULVE CFW"));
+                momentum_settings.kid_mode ?
+                    "JULVE KID" :
+                    (momentum_settings.cfw_arcade_mode ?
+                         "JULVE ARCADE" :
+                         (momentum_settings.game_menu_only ? "JULVE GAMES" : "JULVE CFW"));
             canvas_draw_str(canvas, 3, 9, hud_title);
 
             DateTime curr_dt;
@@ -907,11 +908,10 @@ void menu_set_selected_item(Menu* menu, uint32_t index) {
 }
 
 static void menu_process_up(Menu* menu) {
-    if(menu->julve_up_callback &&
-       (momentum_settings.menu_style == MenuStyleJulve ||
-        momentum_settings.menu_style == MenuStyleDsi ||
-        momentum_settings.menu_style == MenuStylePs4 ||
-        momentum_settings.menu_style == MenuStyleCoverFlow)) {
+    if(menu->julve_up_callback && (momentum_settings.menu_style == MenuStyleJulve ||
+                                   momentum_settings.menu_style == MenuStyleDsi ||
+                                   momentum_settings.menu_style == MenuStylePs4 ||
+                                   momentum_settings.menu_style == MenuStyleCoverFlow)) {
         menu->julve_up_callback(menu->julve_nav_context, 0);
         return;
     }
@@ -958,11 +958,10 @@ static void menu_process_up(Menu* menu) {
 }
 
 static void menu_process_down(Menu* menu) {
-    if(menu->julve_down_callback &&
-       (momentum_settings.menu_style == MenuStyleJulve ||
-        momentum_settings.menu_style == MenuStyleDsi ||
-        momentum_settings.menu_style == MenuStylePs4 ||
-        momentum_settings.menu_style == MenuStyleCoverFlow)) {
+    if(menu->julve_down_callback && (momentum_settings.menu_style == MenuStyleJulve ||
+                                     momentum_settings.menu_style == MenuStyleDsi ||
+                                     momentum_settings.menu_style == MenuStylePs4 ||
+                                     momentum_settings.menu_style == MenuStyleCoverFlow)) {
         menu->julve_down_callback(menu->julve_nav_context, 0);
         return;
     }

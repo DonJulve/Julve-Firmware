@@ -437,8 +437,8 @@ static Desktop* desktop_alloc(void) {
     desktop->input_events_pubsub = furi_record_open(RECORD_INPUT_EVENTS);
     desktop->ascii_events_pubsub = furi_record_open(RECORD_ASCII_EVENTS);
     desktop->last_activity_tick = furi_get_tick();
-    desktop->idle_input_subscription = furi_pubsub_subscribe(
-        desktop->input_events_pubsub, desktop_idle_input_callback, desktop);
+    desktop->idle_input_subscription =
+        furi_pubsub_subscribe(desktop->input_events_pubsub, desktop_idle_input_callback, desktop);
 
     desktop->auto_lock_timer =
         furi_timer_alloc(desktop_auto_lock_timer_callback, FuriTimerTypeOnce, desktop);

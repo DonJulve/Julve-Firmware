@@ -6,9 +6,7 @@ enum VarItemListIndex {
     VarItemListIndexAddStaticFreq,
 };
 
-void julve_app_scene_protocols_freqs_static_var_item_list_callback(
-    void* context,
-    uint32_t index) {
+void julve_app_scene_protocols_freqs_static_var_item_list_callback(void* context, uint32_t index) {
     JulveApp* app = context;
     view_dispatcher_send_custom_event(app->view_dispatcher, index);
 }

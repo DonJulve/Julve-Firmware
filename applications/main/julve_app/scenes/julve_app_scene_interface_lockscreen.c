@@ -32,8 +32,7 @@ static void julve_app_scene_interface_lockscreen_bad_pins_format_changed(Variabl
     app->save_settings = true;
 }
 
-static void
-    julve_app_scene_interface_lockscreen_allow_locked_rpc_usb_changed(VariableItem* item) {
+static void julve_app_scene_interface_lockscreen_allow_locked_rpc_usb_changed(VariableItem* item) {
     JulveApp* app = variable_item_get_context(item);
     bool value = variable_item_get_current_value_index(item);
     variable_item_set_current_value_text(item, value ? "ON" : "OFF");
@@ -41,8 +40,7 @@ static void
     app->save_settings = true;
 }
 
-static void
-    julve_app_scene_interface_lockscreen_allow_locked_rpc_ble_changed(VariableItem* item) {
+static void julve_app_scene_interface_lockscreen_allow_locked_rpc_ble_changed(VariableItem* item) {
     JulveApp* app = variable_item_get_context(item);
     bool value = variable_item_get_current_value_index(item);
     variable_item_set_current_value_text(item, value ? "ON" : "OFF");
@@ -50,8 +48,7 @@ static void
     app->save_settings = true;
 }
 
-static void
-    julve_app_scene_interface_lockscreen_lockscreen_poweroff_changed(VariableItem* item) {
+static void julve_app_scene_interface_lockscreen_lockscreen_poweroff_changed(VariableItem* item) {
     JulveApp* app = variable_item_get_context(item);
     bool value = variable_item_get_current_value_index(item);
     variable_item_set_current_value_text(item, value ? "ON" : "OFF");
@@ -67,8 +64,7 @@ static void julve_app_scene_interface_lockscreen_lockscreen_time_changed(Variabl
     app->save_settings = true;
 }
 
-static void
-    julve_app_scene_interface_lockscreen_lockscreen_seconds_changed(VariableItem* item) {
+static void julve_app_scene_interface_lockscreen_lockscreen_seconds_changed(VariableItem* item) {
     JulveApp* app = variable_item_get_context(item);
     bool value = variable_item_get_current_value_index(item);
     variable_item_set_current_value_text(item, value ? "ON" : "OFF");
@@ -84,8 +80,7 @@ static void julve_app_scene_interface_lockscreen_lockscreen_date_changed(Variabl
     app->save_settings = true;
 }
 
-static void
-    julve_app_scene_interface_lockscreen_lockscreen_statusbar_changed(VariableItem* item) {
+static void julve_app_scene_interface_lockscreen_lockscreen_statusbar_changed(VariableItem* item) {
     JulveApp* app = variable_item_get_context(item);
     bool value = variable_item_get_current_value_index(item);
     variable_item_set_current_value_text(item, value ? "ON" : "OFF");

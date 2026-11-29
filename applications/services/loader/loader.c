@@ -391,7 +391,8 @@ static Loader* loader_alloc(void) {
     loader->gui = furi_record_open(RECORD_GUI);
     loader->view_holder = view_holder_alloc();
     loader->loading = loading_alloc();
-    loader->arcade_timer = furi_timer_alloc(loader_arcade_timer_callback, FuriTimerTypeOnce, loader);
+    loader->arcade_timer =
+        furi_timer_alloc(loader_arcade_timer_callback, FuriTimerTypeOnce, loader);
     view_holder_attach_to_gui(loader->view_holder, loader->gui);
     return loader;
 }

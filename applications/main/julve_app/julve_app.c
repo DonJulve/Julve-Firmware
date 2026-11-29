@@ -252,8 +252,7 @@ static bool julve_app_back_event_callback(void* context) {
     return scene_manager_handle_back_event(app->scene_manager);
 }
 
-static void
-    julve_app_push_mainmenu_app_raw(JulveApp* app, FuriString* label, FuriString* exe) {
+static void julve_app_push_mainmenu_app_raw(JulveApp* app, FuriString* label, FuriString* exe) {
     CharList_push_back(app->mainmenu_app_exes, strdup(furi_string_get_cstr(exe)));
     // Display logic mimics applications/services/gui/modules/menu.c
     if(furi_string_equal(label, "Julve CFW Settings")) {
@@ -405,13 +404,10 @@ JulveApp* julve_app_alloc() {
 
     app->number_input = number_input_alloc();
     view_dispatcher_add_view(
-        app->view_dispatcher,
-        JulveAppViewNumberInput,
-        number_input_get_view(app->number_input));
+        app->view_dispatcher, JulveAppViewNumberInput, number_input_get_view(app->number_input));
 
     app->popup = popup_alloc();
-    view_dispatcher_add_view(
-        app->view_dispatcher, JulveAppViewPopup, popup_get_view(app->popup));
+    view_dispatcher_add_view(app->view_dispatcher, JulveAppViewPopup, popup_get_view(app->popup));
 
     app->dialog_ex = dialog_ex_alloc();
     view_dispatcher_add_view(

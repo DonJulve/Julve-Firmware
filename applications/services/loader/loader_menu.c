@@ -524,7 +524,8 @@ static void loader_menu_build_menu(LoaderMenuApp* app, LoaderMenu* menu) {
                 furi_string_reset(custom_str);
                 size_t sep_pos = furi_string_search_char(line, '|');
                 if(sep_pos != FURI_STRING_FAILURE) {
-                    furi_string_set_n(custom_str, line, sep_pos + 1, furi_string_size(line) - sep_pos - 1);
+                    furi_string_set_n(
+                        custom_str, line, sep_pos + 1, furi_string_size(line) - sep_pos - 1);
                     furi_string_trim(custom_str);
                     furi_string_left(line, sep_pos);
                     furi_string_trim(line);
@@ -535,7 +536,8 @@ static void loader_menu_build_menu(LoaderMenuApp* app, LoaderMenu* menu) {
                 if(furi_string_start_with(line, "/")) {
                     furi_string_set(str, line);
                 } else {
-                    furi_string_printf(str, "%s/%s", EXT_PATH("apps/Games"), furi_string_get_cstr(line));
+                    furi_string_printf(
+                        str, "%s/%s", EXT_PATH("apps/Games"), furi_string_get_cstr(line));
                 }
 
                 const char* full_path = furi_string_get_cstr(str);
@@ -572,7 +574,8 @@ static void loader_menu_build_menu(LoaderMenuApp* app, LoaderMenu* menu) {
                 }
 
                 MenuAppList_push_back(
-                    app->apps_list, (MenuApp){strdup(disp_name), icon, strdup(full_path), icon_dynamic});
+                    app->apps_list,
+                    (MenuApp){strdup(disp_name), icon, strdup(full_path), icon_dynamic});
             }
         }
         file_stream_close(stream);
@@ -652,7 +655,8 @@ static void loader_menu_build_menu(LoaderMenuApp* app, LoaderMenu* menu) {
         }
     } else {
         for(size_t i = 0; i < FLIPPER_APPS_COUNT; i++) {
-            loader_menu_add_app_entry(app, FLIPPER_APPS[i].name, FLIPPER_APPS[i].icon, NULL, false);
+            loader_menu_add_app_entry(
+                app, FLIPPER_APPS[i].name, FLIPPER_APPS[i].icon, NULL, false);
         }
         // Until count - 1 because last app is hardcoded below
         for(size_t i = 0; i < FLIPPER_EXTERNAL_APPS_COUNT - 1; i++) {

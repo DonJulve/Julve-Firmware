@@ -41,8 +41,7 @@ void julve_app_scene_interface_on_enter(void* context) {
         var_item_list, julve_app_scene_interface_var_item_list_callback, app);
 
     variable_item_list_set_selected_item(
-        var_item_list,
-        scene_manager_get_scene_state(app->scene_manager, JulveAppSceneInterface));
+        var_item_list, scene_manager_get_scene_state(app->scene_manager, JulveAppSceneInterface));
 
     view_dispatcher_switch_to_view(app->view_dispatcher, JulveAppViewVarItemList);
 }
@@ -56,23 +55,19 @@ bool julve_app_scene_interface_on_event(void* context, SceneManagerEvent event) 
         consumed = true;
         switch(event.event) {
         case VarItemListIndexGraphics:
-            scene_manager_set_scene_state(
-                app->scene_manager, JulveAppSceneInterfaceGraphics, 0);
+            scene_manager_set_scene_state(app->scene_manager, JulveAppSceneInterfaceGraphics, 0);
             scene_manager_next_scene(app->scene_manager, JulveAppSceneInterfaceGraphics);
             break;
         case VarItemListIndexMainmenu:
-            scene_manager_set_scene_state(
-                app->scene_manager, JulveAppSceneInterfaceMainmenu, 0);
+            scene_manager_set_scene_state(app->scene_manager, JulveAppSceneInterfaceMainmenu, 0);
             scene_manager_next_scene(app->scene_manager, JulveAppSceneInterfaceMainmenu);
             break;
         case VarItemListIndexLockscreen:
-            scene_manager_set_scene_state(
-                app->scene_manager, JulveAppSceneInterfaceLockscreen, 0);
+            scene_manager_set_scene_state(app->scene_manager, JulveAppSceneInterfaceLockscreen, 0);
             scene_manager_next_scene(app->scene_manager, JulveAppSceneInterfaceLockscreen);
             break;
         case VarItemListIndexStatusbar:
-            scene_manager_set_scene_state(
-                app->scene_manager, JulveAppSceneInterfaceStatusbar, 0);
+            scene_manager_set_scene_state(app->scene_manager, JulveAppSceneInterfaceStatusbar, 0);
             scene_manager_next_scene(app->scene_manager, JulveAppSceneInterfaceStatusbar);
             break;
         case VarItemListIndexFileBrowser:

@@ -27,8 +27,7 @@ static void julve_app_scene_interface_filebrowser_sort_dirs_first_changed(Variab
     app->save_settings = true;
 }
 
-static void
-    julve_app_scene_interface_filebrowser_show_hidden_files_changed(VariableItem* item) {
+static void julve_app_scene_interface_filebrowser_show_hidden_files_changed(VariableItem* item) {
     JulveApp* app = variable_item_get_context(item);
     bool value = variable_item_get_current_value_index(item);
     variable_item_set_current_value_text(item, value ? "ON" : "OFF");
@@ -36,8 +35,7 @@ static void
     app->save_settings = true;
 }
 
-static void
-    julve_app_scene_interface_filebrowser_show_internal_tab_changed(VariableItem* item) {
+static void julve_app_scene_interface_filebrowser_show_internal_tab_changed(VariableItem* item) {
     JulveApp* app = variable_item_get_context(item);
     bool value = variable_item_get_current_value_index(item);
     variable_item_set_current_value_text(item, value ? "ON" : "OFF");
@@ -45,8 +43,7 @@ static void
     app->save_settings = true;
 }
 
-static void
-    julve_app_scene_interface_filebrowser_browser_path_mode_changed(VariableItem* item) {
+static void julve_app_scene_interface_filebrowser_browser_path_mode_changed(VariableItem* item) {
     JulveApp* app = variable_item_get_context(item);
     uint8_t index = variable_item_get_current_value_index(item);
     variable_item_set_current_value_text(item, browser_path_names[index]);

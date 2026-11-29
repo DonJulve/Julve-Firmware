@@ -1,12 +1,12 @@
 #include "../julve_app.h"
 
-#define JULVE_BACKUP_DIR          EXT_PATH("julve_backup")
-#define JULVE_BACKUP_PROF_DIR     EXT_PATH("julve_backup/profiles")
-#define JULVE_BACKUP_NORMAL_DIR   EXT_PATH("julve_backup/profiles/normal")
-#define JULVE_BACKUP_ARCADE_DIR   EXT_PATH("julve_backup/profiles/arcade")
-#define JULVE_PROFILES_DIR        EXT_PATH("julve_profiles")
-#define JULVE_PROFILE_NORMAL_DIR  EXT_PATH("julve_profiles/normal")
-#define JULVE_PROFILE_ARCADE_DIR  EXT_PATH("julve_profiles/arcade")
+#define JULVE_BACKUP_DIR         EXT_PATH("julve_backup")
+#define JULVE_BACKUP_PROF_DIR    EXT_PATH("julve_backup/profiles")
+#define JULVE_BACKUP_NORMAL_DIR  EXT_PATH("julve_backup/profiles/normal")
+#define JULVE_BACKUP_ARCADE_DIR  EXT_PATH("julve_backup/profiles/arcade")
+#define JULVE_PROFILES_DIR       EXT_PATH("julve_profiles")
+#define JULVE_PROFILE_NORMAL_DIR EXT_PATH("julve_profiles/normal")
+#define JULVE_PROFILE_ARCADE_DIR EXT_PATH("julve_profiles/arcade")
 
 typedef struct {
     const char* sys_path;
@@ -62,10 +62,8 @@ static void julve_app_scene_misc_backup_dialog_cb(DialogExResult result, void* c
     view_dispatcher_send_custom_event(app->view_dispatcher, BackupEventResultBase + result);
 }
 
-static void julve_app_scene_misc_backup_show_notice(
-    JulveApp* app,
-    const char* header,
-    const char* text) {
+static void
+    julve_app_scene_misc_backup_show_notice(JulveApp* app, const char* header, const char* text) {
     backup_ui_state = BackupUiNotice;
     DialogEx* dialog_ex = app->dialog_ex;
     dialog_ex_reset(dialog_ex);
@@ -94,8 +92,8 @@ static uint32_t backup_copy_dir_files(Storage* storage, const char* src_dir, con
             furi_string_printf(src, "%s/%s", src_dir, name);
             furi_string_printf(dst, "%s/%s", dst_dir, name);
             storage_common_remove(storage, furi_string_get_cstr(dst));
-            if(storage_common_copy(storage, furi_string_get_cstr(src), furi_string_get_cstr(dst)) ==
-               FSE_OK) {
+            if(storage_common_copy(
+                   storage, furi_string_get_cstr(src), furi_string_get_cstr(dst)) == FSE_OK) {
                 count++;
             }
         }
@@ -127,8 +125,10 @@ static uint32_t julve_app_scene_misc_backup_run_backup(JulveApp* app) {
 
     if(storage_dir_exists(app->storage, JULVE_PROFILES_DIR)) {
         storage_simply_mkdir(app->storage, JULVE_BACKUP_PROF_DIR);
-        copied += backup_copy_dir_files(app->storage, JULVE_PROFILE_NORMAL_DIR, JULVE_BACKUP_NORMAL_DIR);
-        copied += backup_copy_dir_files(app->storage, JULVE_PROFILE_ARCADE_DIR, JULVE_BACKUP_ARCADE_DIR);
+        copied +=
+            backup_copy_dir_files(app->storage, JULVE_PROFILE_NORMAL_DIR, JULVE_BACKUP_NORMAL_DIR);
+        copied +=
+            backup_copy_dir_files(app->storage, JULVE_PROFILE_ARCADE_DIR, JULVE_BACKUP_ARCADE_DIR);
     }
 
     furi_string_free(dst);
@@ -180,7 +180,11 @@ void julve_app_scene_misc_backup_on_enter(void* context) {
     backup_ui_state = BackupUiSubmenu;
 
     submenu_add_item(
-        submenu, "Backup CFW Config", SubmenuIndexBackupNow, julve_app_scene_misc_backup_submenu_cb, app);
+        submenu,
+        "Backup CFW Config",
+        SubmenuIndexBackupNow,
+        julve_app_scene_misc_backup_submenu_cb,
+        app);
     submenu_add_item(
         submenu,
         "Restore CFW Config",
@@ -212,7 +216,8 @@ bool julve_app_scene_misc_backup_on_event(void* context, SceneManagerEvent event
                 backup_ui_state = BackupUiConfirmRestore;
                 DialogEx* dialog_ex = app->dialog_ex;
                 dialog_ex_reset(dialog_ex);
-                dialog_ex_set_header(dialog_ex, "Restore Backup?", 64, 10, AlignCenter, AlignCenter);
+                dialog_ex_set_header(
+                    dialog_ex, "Restore Backup?", 64, 10, AlignCenter, AlignCenter);
                 dialog_ex_set_text(
                     dialog_ex,
                     "Overwrites settings & profiles\nfrom /ext/julve_backup/",

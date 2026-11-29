@@ -66,7 +66,10 @@ def get_details(event, args):
     data["branch_name_urlencoded"] = urllib.parse.quote_plus(data["branch_name"])
     data["suffix"] = (
         "julve-"
-        + data["branch_name"].removeprefix("julve-").removeprefix("mntm-").replace("/", "-")
+        + data["branch_name"]
+        .removeprefix("julve-")
+        .removeprefix("mntm-")
+        .replace("/", "-")
         + "-"
         + data["commit_sha"]
     )

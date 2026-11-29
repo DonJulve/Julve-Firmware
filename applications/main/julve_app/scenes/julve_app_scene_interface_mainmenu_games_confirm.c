@@ -20,7 +20,12 @@ void julve_app_scene_interface_mainmenu_games_confirm_on_enter(void* context) {
     } else {
         dialog_ex_set_header(dialog_ex, "Add All Games?", 64, 10, AlignCenter, AlignCenter);
         dialog_ex_set_text(
-            dialog_ex, "Scans SD card and resets\ngames_menu.txt A-Z", 64, 32, AlignCenter, AlignCenter);
+            dialog_ex,
+            "Scans SD card and resets\ngames_menu.txt A-Z",
+            64,
+            32,
+            AlignCenter,
+            AlignCenter);
         dialog_ex_set_left_button_text(dialog_ex, "Cancel");
         dialog_ex_set_right_button_text(dialog_ex, "Add All");
     }

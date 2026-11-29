@@ -75,8 +75,7 @@ void julve_app_scene_protocols_on_enter(void* context) {
         var_item_list, julve_app_scene_protocols_var_item_list_callback, app);
 
     variable_item_list_set_selected_item(
-        var_item_list,
-        scene_manager_get_scene_state(app->scene_manager, JulveAppSceneProtocols));
+        var_item_list, scene_manager_get_scene_state(app->scene_manager, JulveAppSceneProtocols));
 
     view_dispatcher_switch_to_view(app->view_dispatcher, JulveAppViewVarItemList);
 }

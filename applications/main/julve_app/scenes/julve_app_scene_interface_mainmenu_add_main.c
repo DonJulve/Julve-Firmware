@@ -38,9 +38,7 @@ void julve_app_scene_interface_mainmenu_add_main_on_enter(void* context) {
     view_dispatcher_switch_to_view(app->view_dispatcher, JulveAppViewSubmenu);
 }
 
-bool julve_app_scene_interface_mainmenu_add_main_on_event(
-    void* context,
-    SceneManagerEvent event) {
+bool julve_app_scene_interface_mainmenu_add_main_on_event(void* context, SceneManagerEvent event) {
     UNUSED(context);
     bool consumed = false;
 

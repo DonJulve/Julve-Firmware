@@ -1,8 +1,7 @@
 #include "../julve_app.h"
 
-static void julve_app_scene_interface_mainmenu_reset_dialog_callback(
-    DialogExResult result,
-    void* context) {
+static void
+    julve_app_scene_interface_mainmenu_reset_dialog_callback(DialogExResult result, void* context) {
     JulveApp* app = context;
 
     view_dispatcher_send_custom_event(app->view_dispatcher, result);

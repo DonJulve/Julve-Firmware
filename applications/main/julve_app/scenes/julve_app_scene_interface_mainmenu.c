@@ -478,8 +478,7 @@ void julve_app_scene_interface_mainmenu_on_enter(void* context) {
         2,
         julve_app_scene_interface_mainmenu_game_menu_only_changed,
         app);
-    variable_item_set_current_value_text(
-        item, momentum_settings.game_menu_only ? "ON" : "OFF");
+    variable_item_set_current_value_text(item, momentum_settings.game_menu_only ? "ON" : "OFF");
     variable_item_set_current_value_index(item, momentum_settings.game_menu_only ? 1 : 0);
 
     // 1. Main Menu items management section (arriba)
@@ -736,7 +735,8 @@ bool julve_app_scene_interface_mainmenu_on_event(void* context, SceneManagerEven
                 }
                 GameList_remove_v(games_list, game_selected_index, game_selected_index + 1);
                 if(game_selected_index >= GameList_size(games_list)) {
-                    game_selected_index = GameList_size(games_list) ? GameList_size(games_list) - 1 : 0;
+                    game_selected_index =
+                        GameList_size(games_list) ? GameList_size(games_list) - 1 : 0;
                 }
                 games_menu_save_list(app->storage);
                 update_game_item_widget(app->var_item_list);

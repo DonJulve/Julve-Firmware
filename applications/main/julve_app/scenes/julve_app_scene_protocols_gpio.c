@@ -64,11 +64,7 @@ void julve_app_scene_protocols_gpio_on_enter(void* context) {
     VariableItem* item;
 
     item = variable_item_list_add(
-        var_item_list,
-        "CC1101 SPI",
-        2,
-        julve_app_scene_protocols_gpio_cc1101_handle_changed,
-        app);
+        var_item_list, "CC1101 SPI", 2, julve_app_scene_protocols_gpio_cc1101_handle_changed, app);
     variable_item_set_current_value_index(item, momentum_settings.spi_cc1101_handle);
     variable_item_set_current_value_text(
         item, momentum_settings.spi_cc1101_handle == SpiDefault ? SPI_DEFAULT : SPI_EXTRA);
@@ -116,8 +112,7 @@ bool julve_app_scene_protocols_gpio_on_event(void* context, SceneManagerEvent ev
     bool consumed = false;
 
     if(event.type == SceneManagerEventTypeCustom) {
-        scene_manager_set_scene_state(
-            app->scene_manager, JulveAppSceneProtocolsGpio, event.event);
+        scene_manager_set_scene_state(app->scene_manager, JulveAppSceneProtocolsGpio, event.event);
         consumed = true;
         switch(event.event) {
         default:

@@ -8,7 +8,7 @@ typedef struct {
     uint8_t length;
     uint8_t first_len;
     uint8_t setup_mode; // 0 = unlock, 1 = setup step 1, 2 = setup step 2 (confirm)
-    uint8_t msg_state;  // 0 = normal, 1 = wrong/mismatch, 2 = min 4 digits
+    uint8_t msg_state; // 0 = normal, 1 = wrong/mismatch, 2 = min 4 digits
 } KidPinModel;
 
 _Static_assert(sizeof(KidPinModel) <= 32, "KidPinModel exceeds allocated view model");
@@ -80,8 +80,8 @@ static void julve_app_scene_kid_pin_draw_callback(Canvas* canvas, void* model) {
         }
     }
 
-    const char* footer =
-        (m->setup_mode == 1) ? "D-Pad: Pin  OK: Next  Back: Exit" : "D-Pad: PIN   Back: Exit";
+    const char* footer = (m->setup_mode == 1) ? "D-Pad: Pin  OK: Next  Back: Exit" :
+                                                "D-Pad: PIN   Back: Exit";
     canvas_draw_str_aligned(canvas, 64, 58, AlignCenter, AlignBottom, footer);
 }
 
@@ -95,7 +95,7 @@ static bool julve_app_scene_kid_pin_input_callback(InputEvent* event, void* cont
         bool exit_scene = false;
         with_view_model(
             app->pin_view,
-            KidPinModel* m,
+            KidPinModel * m,
             {
                 if(m->setup_mode > 0 && m->length > 0) {
                     m->length--;
@@ -117,7 +117,7 @@ static bool julve_app_scene_kid_pin_input_callback(InputEvent* event, void* cont
         bool err = false;
         with_view_model(
             app->pin_view,
-            KidPinModel* m,
+            KidPinModel * m,
             {
                 if(m->setup_mode == 1) {
                     handled = true;
@@ -152,7 +152,7 @@ static bool julve_app_scene_kid_pin_input_callback(InputEvent* event, void* cont
 
     with_view_model(
         app->pin_view,
-        KidPinModel* m,
+        KidPinModel * m,
         {
             if(m->setup_mode == 0) {
                 uint8_t expected_len = stored >> 28;
@@ -219,7 +219,7 @@ void julve_app_scene_kid_pin_on_enter(void* context) {
 
     with_view_model(
         app->pin_view,
-        KidPinModel* m,
+        KidPinModel * m,
         {
             memset(m, 0, sizeof(KidPinModel));
             m->setup_mode = app->kid_pin_setup ? 1 : 0;

@@ -134,9 +134,7 @@ static void power_draw_battery_callback(Canvas* canvas, void* context) {
                     canvas, 11, 4, AlignCenter, AlignCenter, batteryPercentile);
             }
 
-        } else if(
-            (battery_icon == BatteryIconJulve) &&
-            (power->state != PowerStateCharging)) {
+        } else if((battery_icon == BatteryIconJulve) && (power->state != PowerStateCharging)) {
             uint8_t h = (power->info.charge + 19) / 20;
             if(h > 5) h = 5;
             if(h > 0) {

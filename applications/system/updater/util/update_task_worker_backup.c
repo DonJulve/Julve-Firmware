@@ -169,9 +169,7 @@ static bool update_task_post_update(UpdateTask* update_task) {
                 EXT_PATH(".config/momentum_firstboot.flag"), // Migrate to int on ext
                 FIRSTBOOT_FLAG_PATH);
             storage_common_rename(
-                update_task->storage,
-                INT_PATH(".momentum_firstboot.flag"),
-                FIRSTBOOT_FLAG_PATH);
+                update_task->storage, INT_PATH(".momentum_firstboot.flag"), FIRSTBOOT_FLAG_PATH);
             if(storage_common_stat(update_task->storage, FIRSTBOOT_FLAG_PATH, NULL) ==
                FSE_NOT_EXIST) {
                 File* file = storage_file_alloc(update_task->storage);

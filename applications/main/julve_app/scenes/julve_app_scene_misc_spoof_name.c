@@ -12,10 +12,8 @@ static void julve_app_scene_misc_spoof_name_text_input_callback(void* context) {
     view_dispatcher_send_custom_event(app->view_dispatcher, TextInputResultOk);
 }
 
-static bool julve_app_scene_misc_spoof_name_validator(
-    const char* text,
-    FuriString* error,
-    void* context) {
+static bool
+    julve_app_scene_misc_spoof_name_validator(const char* text, FuriString* error, void* context) {
     UNUSED(context);
 
     for(; *text; ++text) {
