@@ -2,6 +2,8 @@
 
 #define GAMES_MENU_FILE_PATH EXT_PATH("apps/Games/games_menu.txt")
 #define GAMES_DIR_PATH       EXT_PATH("apps/Games")
+#define GAME_FAV_PREFIX      "[*] "
+#define GAME_FAV_PREFIX_LEN  4
 
 ARRAY_DEF(GameList, char*)
 
@@ -227,6 +229,12 @@ void julve_app_games_do_delete_all(JulveApp* app) {
     games_menu_free_list();
 }
 
+static bool is_entry_favorite(const char* raw) {
+    char disp[64];
+    get_display_name(raw, disp, sizeof(disp));
+    return strncmp(disp, GAME_FAV_PREFIX, GAME_FAV_PREFIX_LEN) == 0;
+}
+
 bool julve_app_games_get_selected_name(JulveApp* app, char* out, size_t out_len) {
     games_menu_load_list(app->storage);
     size_t count = GameList_size(games_list);
@@ -237,7 +245,13 @@ bool julve_app_games_get_selected_name(JulveApp* app, char* out, size_t out_len)
     if(game_selected_index >= count) game_selected_index = count - 1;
     char** entry = GameList_get(games_list, game_selected_index);
     if(entry && *entry) {
-        get_display_name(*entry, out, out_len);
+        char disp[64];
+        get_display_name(*entry, disp, sizeof(disp));
+        if(strncmp(disp, GAME_FAV_PREFIX, GAME_FAV_PREFIX_LEN) == 0) {
+            strlcpy(out, disp + GAME_FAV_PREFIX_LEN, out_len);
+        } else {
+            strlcpy(out, disp, out_len);
+        }
     }
     games_menu_free_list();
     return true;
@@ -250,13 +264,34 @@ void julve_app_games_set_selected_name(JulveApp* app, const char* custom_name) {
         if(game_selected_index >= count) game_selected_index = count - 1;
         char** entry = GameList_get(games_list, game_selected_index);
         if(entry && *entry) {
+            bool was_fav = is_entry_favorite(*entry);
             char path_part[160];
+            char auto_disp[64];
             get_path_part(*entry, path_part, sizeof(path_part));
+            get_auto_display_name(*entry, auto_disp, sizeof(auto_disp));
             free(*entry);
-            if(custom_name && custom_name[0] != '\0') {
-                size_t len = strlen(path_part) + strlen(custom_name) + 2;
+
+            const char* clean_name = custom_name ? custom_name : "";
+            while(strncmp(clean_name, GAME_FAV_PREFIX, GAME_FAV_PREFIX_LEN) == 0) {
+                clean_name += GAME_FAV_PREFIX_LEN;
+            }
+
+            if(clean_name[0] != '\0') {
+                if(was_fav) {
+                    size_t len = strlen(path_part) + GAME_FAV_PREFIX_LEN + strlen(clean_name) + 2;
+                    *entry = malloc(len);
+                    snprintf(*entry, len, "%s|%s%s", path_part, GAME_FAV_PREFIX, clean_name);
+                } else if(strcmp(clean_name, auto_disp) == 0) {
+                    *entry = strdup(path_part);
+                } else {
+                    size_t len = strlen(path_part) + strlen(clean_name) + 2;
+                    *entry = malloc(len);
+                    snprintf(*entry, len, "%s|%s", path_part, clean_name);
+                }
+            } else if(was_fav) {
+                size_t len = strlen(path_part) + GAME_FAV_PREFIX_LEN + strlen(auto_disp) + 2;
                 *entry = malloc(len);
-                snprintf(*entry, len, "%s|%s", path_part, custom_name);
+                snprintf(*entry, len, "%s|%s%s", path_part, GAME_FAV_PREFIX, auto_disp);
             } else {
                 *entry = strdup(path_part);
             }
@@ -689,8 +724,9 @@ bool julve_app_scene_interface_mainmenu_on_event(void* context, SceneManagerEven
             break;
         case VarItemListIndexFavoriteGame:
             if(games_list_initialized && GameList_size(games_list) > 0) {
-                if(game_selected_index >= GameList_size(games_list)) {
-                    game_selected_index = GameList_size(games_list) - 1;
+                size_t size = GameList_size(games_list);
+                if(game_selected_index >= size) {
+                    game_selected_index = size - 1;
                 }
                 char** entry = GameList_get(games_list, game_selected_index);
                 if(entry && *entry) {
@@ -701,8 +737,8 @@ bool julve_app_scene_interface_mainmenu_on_event(void* context, SceneManagerEven
                     get_display_name(*entry, disp, sizeof(disp));
                     get_auto_display_name(*entry, auto_disp, sizeof(auto_disp));
                     free(*entry);
-                    if(strncmp(disp, "[*] ", 4) == 0) {
-                        const char* unfav = disp + 4;
+                    if(strncmp(disp, GAME_FAV_PREFIX, GAME_FAV_PREFIX_LEN) == 0) {
+                        const char* unfav = disp + GAME_FAV_PREFIX_LEN;
                         if(strcmp(unfav, auto_disp) == 0) {
                             *entry = strdup(path_part);
                         } else {
@@ -710,10 +746,21 @@ bool julve_app_scene_interface_mainmenu_on_event(void* context, SceneManagerEven
                             *entry = malloc(len);
                             snprintf(*entry, len, "%s|%s", path_part, unfav);
                         }
+                        while(game_selected_index + 1 < size &&
+                              is_entry_favorite(*GameList_get(games_list, game_selected_index + 1))) {
+                            GameList_swap_at(
+                                games_list, game_selected_index, game_selected_index + 1);
+                            game_selected_index++;
+                        }
                     } else {
-                        size_t len = strlen(path_part) + strlen(disp) + 6;
+                        size_t len = strlen(path_part) + GAME_FAV_PREFIX_LEN + strlen(disp) + 2;
                         *entry = malloc(len);
-                        snprintf(*entry, len, "%s|[*] %s", path_part, disp);
+                        snprintf(*entry, len, "%s|%s%s", path_part, GAME_FAV_PREFIX, disp);
+                        while(game_selected_index > 0) {
+                            GameList_swap_at(
+                                games_list, game_selected_index, game_selected_index - 1);
+                            game_selected_index--;
+                        }
                     }
                     games_menu_save_list(app->storage);
                     update_game_item_widget(app->var_item_list);
